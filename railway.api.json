@@ -1,8 +1,8 @@
 {
   "build": { "builder": "DOCKERFILE", "dockerfilePath": "Dockerfile" },
   "deploy": {
-    "preDeployCommand": ["npm run db:migrate -w backend"],
-    "startCommand": "node src/server.js",
+    "preDeployCommand": ["/usr/local/bin/node /app/node_modules/prisma/build/index.js migrate deploy --schema /app/backend/prisma/schema.prisma"],
+    "startCommand": "/usr/local/bin/node /app/backend/src/server.js",
     "healthcheckPath": "/api/ready",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE"

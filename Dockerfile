@@ -10,4 +10,4 @@ COPY backend/src ./backend/src
 WORKDIR /app/backend
 ENV NODE_ENV=production
 USER node
-CMD ["node", "src/server.js"]
+CMD ["/usr/local/bin/node", "/app/backend/src/server.js"]
