@@ -1,0 +1,1 @@
+{"name":"postpilot-ai","private":true,"workspaces":["frontend","backend"],"scripts":{"dev:frontend":"npm run dev -w frontend","dev:backend":"npm run dev -w backend","build":"npm run build -w frontend","start":"npm start -w backend","test":"npm test -w backend","worker":"npm run worker -w backend"},"overrides":{"@prisma/config":{"effect":"3.22.6","deepmerge-ts":"8.0.2"}}}

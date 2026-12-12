@@ -1,0 +1,9 @@
+.git
+.vercel
+**/node_modules
+**/dist
+**/.env*
+**/*.pem
+**/*.key
+backend/*
+!backend/package.json

@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ApprovalStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+}
+
+enum ValidationStatus {
+  PENDING
+  PASSED
+  FAILED
+}
+
+enum ApprovalAction {
+  CREATED
+  EDITED
+  APPROVED
+  REJECTED
+  REGENERATED
+}
+
+enum Platform {
+  FACEBOOK
+  INSTAGRAM
+}
+
+enum PublishingStatus {
+  QUEUED
+  SCHEDULED
+  PROCESSING
+  PUBLISHED
+  FAILED
+}
+
+enum AttemptStatus {
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+model Business {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String
+  description    String
+  industry       String
+  targetAudience String
+  preferredTone  String
+  verifiedFacts  Json
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+  posts          Post[]
+}
+
+model Post {
+  id                 String            @id @default(uuid()) @db.Uuid
+  businessId         String            @db.Uuid
+  business           Business          @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  topic              String
+  caption            String
+  hashtags           String[]          @default([])
+  cta                String?
+  revision           Int               @default(1)
+  approvalStatus     ApprovalStatus    @default(DRAFT)
+  validationStatus   ValidationStatus  @default(PENDING)
+  validationFindings Json              @default("[]")
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @db.Timestamptz(3)
+  history            ApprovalHistory[]
+  jobs               PublishingJob[]
+
+  @@index([businessId])
+  @@index([approvalStatus])
+  @@index([validationStatus])
+}
+
+model ApprovalHistory {
+  id        String         @id @default(uuid()) @db.Uuid
+  postId    String         @db.Uuid
+  post      Post           @relation(fields: [postId], references: [id], onDelete: Restrict)
+  revision  Int
+  action    ApprovalAction
+  comments  String?
+  snapshot  Json
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([postId, revision])
+}
+
+model PublishingJob {
+  id                String              @id @default(uuid()) @db.Uuid
+  postId            String              @db.Uuid
+  post              Post                @relation(fields: [postId], references: [id], onDelete: Restrict)
+  approvedRevision  Int
+  approvedSnapshot  Json
+  platform          Platform
+  status            PublishingStatus    @default(QUEUED)
+  scheduledAt       DateTime?           @db.Timestamptz(3)
+  publishedAt       DateTime?           @db.Timestamptz(3)
+  idempotencyKey    String              @unique
+  attemptCount      Int                 @default(0)
+  maxAttempts       Int                 @default(3)
+  queueJobId        String?
+  providerReference String?
+  lastError         String?
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
+  attempts          PublishingAttempt[]
+
+  @@unique([postId, approvedRevision, platform])
+  @@index([status, scheduledAt])
+}
+
+model PublishingAttempt {
+  id              String        @id @default(uuid()) @db.Uuid
+  publishingJobId String        @db.Uuid
+  job             PublishingJob @relation(fields: [publishingJobId], references: [id], onDelete: Restrict)
+  attemptNumber   Int
+  status          AttemptStatus @default(PROCESSING)
+  errorMessage    String?
+  startedAt       DateTime      @default(now()) @db.Timestamptz(3)
+  completedAt     DateTime?     @db.Timestamptz(3)
+
+  @@unique([publishingJobId, attemptNumber])
+}

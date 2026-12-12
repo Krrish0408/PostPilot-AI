@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!frontend/
+!frontend/package.json
+!backend/
+!backend/package.json
+!backend/prisma/
+!backend/prisma/schema.prisma
+!backend/prisma/migrations/
+!backend/prisma/migrations/**
+!backend/src/
+!backend/src/**
+**/.env*
+**/*.pem
+**/*.key
