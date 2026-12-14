@@ -5,7 +5,7 @@ import { contentSchema } from '../validators/content.js';
 import { getBusiness } from './businesses.js';
 import { validateClaims } from './claims.js';
 
-function generateContent(business, topic, preferences, previous) {
+export function generateContent(business, topic, preferences, previous) {
   return requestJson(
     'Write a social post for the topic, audience, tone and platform supplied. Use only verified facts for factual business claims. Never invent pricing, discounts, metrics, rankings, testimonials, guarantees, certifications or awards. If previous content is supplied, write a fresh alternative. Return {"caption":"1-2200 characters","hashtags":["#Example"],"cta":"1-300 characters"}. Use at most 30 hashtags without spaces.',
     { business, topic, targetAudience: preferences.targetAudience ?? business.targetAudience,

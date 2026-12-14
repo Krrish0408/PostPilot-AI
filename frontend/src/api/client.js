@@ -13,7 +13,7 @@ export function clearToken() {
 }
 
 export async function api(path, { method = "GET", body, signal } = {}) {
-  const token = path === '/auth/login' ? null : getToken();
+  const token = (path === '/auth/login' || path === '/auth/demo') ? null : getToken();
   let response;
   try {
     response = await fetch(base + path, {

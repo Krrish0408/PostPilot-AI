@@ -1,3 +1,4 @@
+import { createWorkspace } from './demo.js';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -13,11 +14,13 @@ export function hasDemoCredentials() {
 export function requireSession(req, res, next) {
   const match = /^Bearer ([\w-]{43})$/.exec(req.get('Authorization') || '');
   const key = match && digest(match[1]).toString('hex');
-  const expiresAt = sessions.get(key);
+  const session = sessions.get(key);
+  const expiresAt = session?.expiresAt;
   if (!expiresAt || expiresAt <= Date.now()) {
     sessions.delete(key);
     return res.status(401).json({ error: 'Sign in to continue.' });
   }
+  res.locals.demo = session.demo;
   res.locals.sessionKey = key;
   res.locals.expiresAt = expiresAt;
   next();
@@ -37,14 +40,22 @@ authRouter.post('/login', limitLogin, (req, res) => {
   const userOK = timingSafeEqual(digest(username), digest(process.env.DEMO_USERNAME));
   const passwordOK = timingSafeEqual(digest(password), digest(process.env.DEMO_PASSWORD));
   if (!userOK || !passwordOK) return res.status(401).json({ error: 'Invalid credentials.' });
-  const now = Date.now();
-  for (const [key, expiresAt] of sessions) if (expiresAt <= now) sessions.delete(key);
-  if (sessions.size >= 128) return res.status(429).json({ error: 'Demo session capacity reached.' });
-  const token = randomBytes(32).toString('base64url');
-  const expiresAt = now + lifetime;
-  sessions.set(digest(token).toString('hex'), expiresAt);
-  res.json({ token, expiresAt });
+  issueSession(res);
 });
+
+const limitDemo = rateLimit({ windowMs: 15 * 60_000, limit: 20, keyGenerator: () => 'public',
+  message: { error: 'Demo capacity reached. Try again later.' } });
+authRouter.post('/demo', limitDemo, (_req, res) => issueSession(res, createWorkspace()));
+
+function issueSession(res, demo) {
+  const now = Date.now();
+  for (const [key, { expiresAt }] of sessions) if (expiresAt <= now) sessions.delete(key);
+  if (sessions.size >= (demo ? 96 : 128)) return res.status(429).json({ error: 'Demo session capacity reached.' });
+  const token = randomBytes(32).toString('base64url');
+  const expiresAt = now + (demo ? 30 * 60_000 : lifetime);
+  sessions.set(digest(token).toString('hex'), { expiresAt, demo });
+  res.json({ token, expiresAt });
+}
 authRouter.get('/session', requireSession, (_req, res) => res.json({ expiresAt: res.locals.expiresAt }));
 authRouter.post('/logout', requireSession, (_req, res) => {
   sessions.delete(res.locals.sessionKey);

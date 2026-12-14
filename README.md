@@ -348,3 +348,14 @@ npm run test:integration -w backend  # dedicated test PostgreSQL + Redis; see Ph
 ```
 
 Live AI verification remains separate from UI tests. The frontend login gate and SPA fallback are described in the deployment runbook above.
+
+### Try Live Demo
+The login page can open a passwordless 30-minute sandbox via POST /api/auth/demo.
+Each visitor gets a separate temporary business, draft history and mock job list;
+no demo data goes to PostgreSQL, Redis or a publishing worker. Logout invalidates
+access immediately. Sessions are process-local and do not survive API restarts.
+Use a single API instance for consistent sessions and limits. The existing server-side
+AI configuration powers generation and claim review; no additional frontend keys
+are needed. Per API process, demo entry is limited to 20 starts per 15 minutes
+and AI routes to 12 requests per minute. Each workspace allows six AI operations
+(generation plus review may make two provider calls) and 50 mutations total.

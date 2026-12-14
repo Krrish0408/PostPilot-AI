@@ -32,3 +32,15 @@ it('rechecks a saved session before showing any protected deep link', async () =
   await screen.findByText('Sign in');
   expect(getToken()).toBeNull();
 });
+
+it('opens the live workspace without submitting credentials', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({
+    token: 'temporary-visitor', expiresAt: Date.now() + 60000,
+  })));
+  gate();
+  fireEvent.click(screen.getByRole('button', { name: 'Try Live Demo' }));
+  await screen.findByText(/Private workspace/);
+  expect(fetch.mock.calls[0][0]).toMatch(/\/auth\/demo$/);
+  expect(fetch.mock.calls[0][1].body).toBeUndefined();
+  expect(getToken()).toBe('temporary-visitor');
+});

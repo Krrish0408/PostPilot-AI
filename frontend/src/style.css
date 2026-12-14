@@ -918,3 +918,6 @@ dialog::backdrop {
     visibility: visible;
   }
 }
+
+.login .demo-entry { background: #eee9ff; color: #45318d; border: 1px solid #b5a5e5; font-weight: 700; }
+.login .demo-entry:hover { background: #e1d8ff; }

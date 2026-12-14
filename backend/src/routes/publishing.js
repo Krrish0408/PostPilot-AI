@@ -4,11 +4,11 @@ import { revisionInput, idParams, noQuery } from '../validators/content.js';
 import { submit, listJobs, getJob, dashboard } from '../services/publishing.js';
 
 const platform = z.enum(['FACEBOOK', 'INSTAGRAM']);
-const publish = revisionInput.extend({ platforms: z.array(platform).min(1).max(2)
+export const publish = revisionInput.extend({ platforms: z.array(platform).min(1).max(2)
   .refine(items => new Set(items).size === items.length, 'Platforms must be unique') });
-const schedule = publish.extend({ scheduledAt: z.iso.datetime({ offset: true })
+export const schedule = publish.extend({ scheduledAt: z.iso.datetime({ offset: true })
   .refine(value => Date.parse(value) > Date.now(), 'Schedule must be in the future') });
-const filters = z.strictObject({
+export const filters = z.strictObject({
   platform: platform.optional(), postId: z.uuid().optional(),
   status: z.enum(['QUEUED', 'SCHEDULED', 'PROCESSING', 'PUBLISHED', 'FAILED']).optional(),
   offset: z.coerce.number().int().min(0).max(2147483647).default(0),

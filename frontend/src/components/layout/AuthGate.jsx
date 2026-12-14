@@ -29,13 +29,13 @@ export default function AuthGate({ children }) {
     return () => clearTimeout(timer);
   }, [expiresAt]);
 
-  async function login(event) {
+  async function login(event, demo = false) {
     event.preventDefault();
-    const body = Object.fromEntries(new FormData(event.currentTarget));
+    const body = demo ? undefined : Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError('');
     try {
-      const session = await api('/auth/login', { method: 'POST', body });
+      const session = await api(demo ? '/auth/demo' : '/auth/login', { method: 'POST', body });
       saveToken(session.token);
       setExpiry(session.expiresAt);
     } catch (err) { setError(err.message); }
@@ -56,6 +56,8 @@ export default function AuthGate({ children }) {
       <label>Password<input required name="password" type="password" autoComplete="current-password" maxLength={512} /></label>
       {error && <p role="alert">{error}</p>}
       <button className="primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button type="button" className="demo-entry" disabled={busy} onClick={event => login(event, true)}>Try Live Demo <span aria-hidden="true">→</span></button>
+      <small>Explore a private, temporary workspace. Nothing is published.</small>
     </form>
   </main>;
 }

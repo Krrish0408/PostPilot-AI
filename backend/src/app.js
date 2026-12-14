@@ -1,3 +1,4 @@
+import { demoRouter } from './routes/demo.js';
 import { publishingRouter } from "./routes/publishing.js";
 
 import { contentRouter } from "./routes/content.js";
@@ -30,10 +31,9 @@ app.use(express.json({ limit: '128kb', inflate: false }));
 app.use('/api', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api', requireSession);
+app.use('/api', (req, res, next) => res.locals.demo ? demoRouter(req, res, next) : next());
 app.use('/api', contentRouter);
 app.use("/api", publishingRouter);
 
 app.use(notFound);
 app.use(handleError);
-
-
